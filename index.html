@@ -58,7 +58,8 @@ tr.stores b{white-space:nowrap}.ok{color:var(--green)}.no{color:var(--red)}
  <h2>Live compliance dashboard</h2>
  <div class="tabs"><button id="d" class="on">Day</button><button id="m">Month to date</button><input type="date" id="date" min="2026-12-15" max="2026-12-31"></div>
  <div id="out"></div>
- <button class="btn" id="refresh" style="margin-top:12px;background:var(--green)">Refresh</button>
+ <button class="btn" id="refresh" style="margin-top:12px;background:var(--green)">🔄 Refresh</button>
+ <p class="note" id="upd" style="text-align:center"></p>
 </section>
 <div class="lights"></div>
 </main>
@@ -87,7 +88,7 @@ function iso(s){s=s.trim();let m=s.match(/^(\d{4})-(\d\d)-(\d\d)/);if(m)return m
 // Done or not done: any "Yes" for a store on a date counts.
 function add(code,date,done){if(/^yes/i.test(done.trim()))data.set(code.trim().toUpperCase()+"|"+date,1)}
 
-async function load(){data=new Map();error="";
+async function load(){const b=$("refresh");b.disabled=true;b.textContent="Updating…";data=new Map();error="";
  if(!CSV_URL){error="Dashboard will go live once the response sheet is connected."}
  else{try{const r=await fetch(CSV_URL+(CSV_URL.includes("?")?"&":"?")+"t="+Date.now());
    if(!r.ok)throw 0;const [head,...rows]=parseCSV(await r.text());
@@ -96,7 +97,7 @@ async function load(){data=new Map();error="";
    if(c<0||d<0||j<0)throw 0;
    rows.forEach(x=>{if(x[c])add(x[c],iso(x[d]||""),x[j]||"")})}
   catch(e){error="Could not load responses. Check your connection and tap Refresh."}}
- render()}
+ render();b.disabled=false;b.textContent="🔄 Refresh";$("upd").textContent=error?"":"Updated "+new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"})+" · sheet updates can take up to 5 min"}
 
 function render(){const out=$("out");if(error){out.textContent=error;return}
  const end=$("date").value;if(!end||end<START||end>END){out.textContent="Pick a date from 15 to 31 December.";return}
